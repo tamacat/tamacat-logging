@@ -16,7 +16,7 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the design.
 
 ## Usage
 
-Published to the tamacat Maven repository (the same one as tamacat-httpd); 1.0.0 is not released yet. It is not published to Maven Central.
+Published to the tamacat Maven repository (the same one as tamacat-httpd). The latest release is 1.0.0. It is not published to Maven Central.
 
 ```xml
 <repositories>
@@ -100,6 +100,11 @@ accesslog.format=json
 mask.keys=password,token,authorization,cookie
 json.asciiOnly=false
 
+# Rename JSON output keys (since 1.1.0): json.key.<ECS field>=<name> (applies to app and access logs).
+# Example: keep compatibility with consumers expecting the old "level" / "logger" keys.
+json.key.log.level=level
+json.key.log.logger=logger
+
 limit.message.maxLength=8192
 limit.label.maxLength=1024
 limit.label.maxKeys=32
@@ -119,6 +124,9 @@ limit.access.referer.maxLength=2048
 | `TAMACAT_LOG_SERVICE_ENVIRONMENT` | `ecs.service.environment` |
 
 Unknown keys and invalid values are reported to stderr, and the default is used for that entry.
+
+`json.key.<field>` accepts any ECS field written by the JSON layouts (`@timestamp`, `log.level`, `message`, `ecs.version`, `event.dataset`, `log.logger`, `process.thread.name`, `service.*`, `labels`, `error.*` and the access log fields).
+Names must match `[A-Za-z0-9_@$.-]{1,64}` and must not collide with another field's output name; such entries are rejected.
 
 ## Output examples
 

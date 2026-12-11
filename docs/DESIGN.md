@@ -234,6 +234,7 @@ Example:
 - `labels` keys are restricted to `[A-Za-z0-9_\-]{1,64}`; other keys are dropped and counted internally
 - No duplicate keys are produced. All values are strings (no type inference)
 - Non-ASCII stays UTF-8 (optionally `\uXXXX`)
+- Key names default to the ECS names and can be renamed with `json.key.<field>=<name>` (e.g. `json.key.log.level=level`) for compatibility with existing consumers. Renamed keys are restricted to `[A-Za-z0-9_@$.-]{1,64}` and must stay unique, so S-10 (no forged or duplicate reserved fields) still holds
 
 ### 4.3 Access log
 
@@ -309,6 +310,9 @@ accesslog.enabled=true
 accesslog.format=json
 
 mask.keys=password,token,authorization,cookie
+
+json.key.log.level=level
+json.key.log.logger=logger
 
 limit.message.maxLength=8192
 ```

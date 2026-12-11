@@ -77,36 +77,41 @@ public final class AccessLayout {
         String method = trunc(e.method(), MAX_TOKEN);
         String uri = trunc(e.requestUri(), maxUri);
         String protocol = trunc(e.protocol(), MAX_TOKEN);
-        out.append("{\"@timestamp\":\"").append(Timestamps.iso(e.timestamp())).append('"');
-        out.append(",\"log.level\":\"INFO\"");
-        json.field(out, "message", nz(method) + " " + nz(uri) + " " + nz(protocol) + " " + e.status());
-        out.append(",\"ecs.version\":\"").append(EcsJsonLayout.ECS_VERSION).append('"');
-        out.append(",\"event.dataset\":\"access\"");
+        out.append("{\"").append(json.key("@timestamp")).append("\":\"")
+                .append(Timestamps.iso(e.timestamp())).append('"');
+        EcsJsonLayout.raw(out, json.key("log.level"), "INFO");
+        json.field(out, json.key("message"), nz(method) + " " + nz(uri) + " " + nz(protocol) + " " + e.status());
+        EcsJsonLayout.raw(out, json.key("ecs.version"), EcsJsonLayout.ECS_VERSION);
+        EcsJsonLayout.raw(out, json.key("event.dataset"), "access");
         json.appendService(out);
         optional(out, "source.address", trunc(e.remoteAddress(), MAX_ADDRESS));
         optional(out, "user.name", trunc(e.remoteUser(), MAX_USER));
         optional(out, "http.request.method", method);
         optional(out, "url.original", uri);
         if (protocol != null) {
-            json.field(out, "http.version", protocol.startsWith("HTTP/") ? protocol.substring(5) : protocol);
+            json.field(out, json.key("http.version"), protocol.startsWith("HTTP/") ? protocol.substring(5) : protocol);
         }
-        out.append(",\"http.response.status_code\":").append(e.status());
+        number(out, "http.response.status_code", e.status());
         if (e.bytesSent() >= 0) {
-            out.append(",\"http.response.body.bytes\":").append(e.bytesSent());
+            number(out, "http.response.body.bytes", e.bytesSent());
         }
         optional(out, "http.request.referrer", trunc(e.referer(), maxReferer));
         optional(out, "user_agent.original", trunc(e.userAgent(), maxUserAgent));
         if (e.elapsed() != null) {
-            out.append(",\"event.duration\":").append(nanos(e));
+            number(out, "event.duration", nanos(e));
         }
         optional(out, "http.request.id", trunc(e.requestId(), MAX_REQUEST_ID));
         out.append("}\n");
     }
 
-    private void optional(StringBuilder out, String name, String value) {
+    private void optional(StringBuilder out, String field, String value) {
         if (value != null && !value.isEmpty()) {
-            json.field(out, name, value);
+            json.field(out, json.key(field), value);
         }
+    }
+
+    private void number(StringBuilder out, String field, long value) {
+        out.append(",\"").append(json.key(field)).append("\":").append(value);
     }
 
     private static long micros(AccessLogEntry e) {

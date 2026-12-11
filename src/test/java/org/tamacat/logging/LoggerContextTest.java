@@ -96,6 +96,48 @@ class LoggerContextTest {
     }
 
     @Test
+    void jsonKeysCanBeRenamed() {
+        ctx.configure(Configuration.builder().format(Configuration.Format.JSON)
+                .jsonKey("log.level", "level").jsonKey("log.logger", "logger")
+                .jsonKey("@timestamp", "time").jsonKey("labels", "mdc")
+                .jsonKey("error.stack_trace", "stack").build());
+        LogContext.put("reqId", "r1");
+        ctx.log("org.example.App", Level.WARN, "hello", Map.of(), new IllegalStateException("x"));
+        Map<String, Object> m = JsonTestParser.parseObject(lines().getFirst());
+        assertEquals("WARN", m.get("level"));
+        assertEquals("org.example.App", m.get("logger"));
+        assertTrue(m.get("time") instanceof String);
+        assertEquals(Map.of("reqId", "r1"), m.get("mdc"));
+        assertTrue(((String) m.get("stack")).startsWith("java.lang.IllegalStateException: x"));
+        assertEquals("hello", m.get("message"));
+        for (String ecs : List.of("log.level", "log.logger", "@timestamp", "labels", "error.stack_trace")) {
+            assertFalse(m.containsKey(ecs), ecs);
+        }
+    }
+
+    @Test
+    void jsonKeyRenameIsValidated() {
+        Configuration.Builder b = Configuration.builder().jsonKey("log.level", "level");
+        for (String[] bad : new String[][] {
+                {"unknown.field", "x"},          // not a known field
+                {"log.logger", "level"},         // collides with renamed log.level
+                {"log.logger", "message"},       // collides with an ECS default name
+                {"log.logger", "a\"b"},          // unsafe character
+                {"log.logger", ""},
+                {"log.logger", "x".repeat(65)}}) {
+            try {
+                b.jsonKey(bad[0], bad[1]);
+                throw new AssertionError("accepted " + bad[0] + "=" + bad[1]);
+            } catch (IllegalArgumentException expected) {
+                // ok
+            }
+        }
+        // renaming back to the ECS name frees the name for another field
+        Configuration c = b.jsonKey("log.level", "log.level").jsonKey("log.logger", "level").build();
+        assertEquals(Map.of("log.logger", "level"), c.jsonKeys());
+    }
+
+    @Test
     void jsonExceptionWithCycleAndLimits() {
         json();
         RuntimeException a = new RuntimeException("a");

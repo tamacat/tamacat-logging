@@ -99,6 +99,10 @@ final class ConfigLoader {
             }
             return true;
         }
+        if (key.startsWith("json.key.")) {
+            b.jsonKey(key.substring("json.key.".length()), v);
+            return true;
+        }
         switch (key) {
             case "format" -> b.format(parseFormat(v));
             case "pattern" -> b.pattern(v);

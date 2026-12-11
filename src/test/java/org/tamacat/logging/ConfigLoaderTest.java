@@ -28,6 +28,8 @@ class ConfigLoaderTest {
                 accesslog.format=common
                 mask.keys=Password, X-Api-Key
                 json.asciiOnly=true
+                json.key.log.level=level
+                json.key.log.logger=logger
                 limit.message.maxLength=100
                 limit.label.maxLength=50
                 limit.label.maxKeys=10
@@ -49,6 +51,7 @@ class ConfigLoaderTest {
         assertEquals(AccessFormat.COMMON, c.accessFormat());
         assertEquals(Set.of("password", "x-api-key"), c.maskKeys());
         assertTrue(c.jsonAsciiOnly());
+        assertEquals(Map.of("log.level", "level", "log.logger", "logger"), c.jsonKeys());
         assertEquals(100, c.messageMaxLength());
         assertEquals(50, c.labelMaxLength());
         assertEquals(10, c.labelMaxKeys());
@@ -84,14 +87,17 @@ class ConfigLoaderTest {
                 "limit.message.maxLength", "-1",
                 "ecs.service.name", "bad\nname",
                 "appender.file.type", "file",
-                "level.bad name", "INFO"), Map.of(), new Properties());
+                "level.bad name", "INFO",
+                "json.key.no.such.field", "x",
+                "json.key.log.level", "bad name"), Map.of(), new Properties());
         Configuration d = Configuration.defaults();
         assertEquals(d.rootLevel(), c.rootLevel());
         assertEquals(d.pattern(), c.pattern());
         assertEquals(d.messageMaxLength(), c.messageMaxLength());
         assertNull(c.serviceName());
         assertTrue(c.levels().isEmpty());
-        assertEquals(6, StatusReporter.totalReports() - before);
+        assertTrue(c.jsonKeys().isEmpty());
+        assertEquals(8, StatusReporter.totalReports() - before);
     }
 
     @Test

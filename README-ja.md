@@ -16,7 +16,7 @@ Java 25 向けの、セキュリティ最優先・依存最小のロギング実
 
 ## 使い方
 
-tamacat の Maven リポジトリ（tamacat-httpd と同じ）で公開します（1.0.0 は未リリース）。Maven Central には公開しません。
+tamacat の Maven リポジトリ（tamacat-httpd と同じ）で公開します（最新リリースは 1.0.0）。Maven Central には公開しません。
 
 ```xml
 <repositories>
@@ -100,6 +100,11 @@ accesslog.format=json
 mask.keys=password,token,authorization,cookie
 json.asciiOnly=false
 
+# JSON 出力のキー名を変更（1.1.0 以降）: json.key.<ECS フィールド>=<名前>（アプリログ・アクセスログ共通）
+# 例: 従来の "level" / "logger" キーを前提とする利用側との互換性を保つ
+json.key.log.level=level
+json.key.log.logger=logger
+
 limit.message.maxLength=8192
 limit.label.maxLength=1024
 limit.label.maxKeys=32
@@ -119,6 +124,9 @@ limit.access.referer.maxLength=2048
 | `TAMACAT_LOG_SERVICE_ENVIRONMENT` | `ecs.service.environment` |
 
 未知のキーや不正な値は stderr に報告され、その項目だけ既定値が使われます。
+
+`json.key.<フィールド>` には JSON レイアウトが出力する ECS フィールド（`@timestamp`、`log.level`、`message`、`ecs.version`、`event.dataset`、`log.logger`、`process.thread.name`、`service.*`、`labels`、`error.*` およびアクセスログのフィールド）を指定できます。
+名前は `[A-Za-z0-9_@$.-]{1,64}` に一致し、他のフィールドの出力名と重複してはいけません。違反する項目は拒否されます。
 
 ## 出力例
 

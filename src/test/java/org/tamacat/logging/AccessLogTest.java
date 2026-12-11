@@ -87,6 +87,21 @@ class AccessLogTest {
     }
 
     @Test
+    void jsonKeysCanBeRenamed() {
+        LoggerContext.get().configure(Configuration.builder().format(Configuration.Format.JSON)
+                .jsonKey("log.level", "level").jsonKey("http.response.status_code", "status")
+                .jsonKey("url.original", "uri").build());
+        AccessLogger.get().log(ENTRY);
+        Map<String, Object> m = JsonTestParser.parseObject(output().stripTrailing());
+        assertEquals("INFO", m.get("level"));
+        assertEquals(200L, m.get("status"));
+        assertEquals(ENTRY.requestUri(), m.get("uri"));
+        assertEquals("access", m.get("event.dataset"));
+        assertEquals(null, m.get("log.level"));
+        assertEquals(null, m.get("url.original"));
+    }
+
+    @Test
     void limitsAndDisable() {
         LoggerContext.get().configure(Configuration.builder().accessUriMaxLength(8).build());
         AccessLogger.get().log(AccessLogEntry.builder().requestUri("/" + "a".repeat(100)).status(404).build());

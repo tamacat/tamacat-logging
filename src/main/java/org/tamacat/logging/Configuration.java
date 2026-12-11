@@ -7,6 +7,7 @@ import java.util.Set;
 
 import org.tamacat.logging.access.AccessFormat;
 import org.tamacat.logging.internal.Chars;
+import org.tamacat.logging.internal.JsonKeys;
 import org.tamacat.logging.internal.PatternParser;
 
 /**
@@ -38,6 +39,7 @@ public final class Configuration {
     private final AccessFormat accessFormat;
     private final Set<String> maskKeys;
     private final boolean jsonAsciiOnly;
+    private final Map<String, String> jsonKeys;
     private final int messageMaxLength;
     private final int labelMaxLength;
     private final int labelMaxKeys;
@@ -60,6 +62,7 @@ public final class Configuration {
                 : (b.format == Format.JSON ? AccessFormat.JSON : AccessFormat.COMBINED);
         maskKeys = Set.copyOf(b.maskKeys);
         jsonAsciiOnly = b.jsonAsciiOnly;
+        jsonKeys = Map.copyOf(b.jsonKeys);
         messageMaxLength = b.messageMaxLength;
         labelMaxLength = b.labelMaxLength;
         labelMaxKeys = b.labelMaxKeys;
@@ -137,6 +140,11 @@ public final class Configuration {
         return jsonAsciiOnly;
     }
 
+    /** Renamed JSON output keys: ECS field name to output name (fields not listed keep their ECS name). */
+    public Map<String, String> jsonKeys() {
+        return jsonKeys;
+    }
+
     public int messageMaxLength() {
         return messageMaxLength;
     }
@@ -182,6 +190,7 @@ public final class Configuration {
         private AccessFormat accessFormat;
         private Set<String> maskKeys = DEFAULT_MASK_KEYS;
         private boolean jsonAsciiOnly;
+        private final Map<String, String> jsonKeys = new LinkedHashMap<>();
         private int messageMaxLength = 8192;
         private int labelMaxLength = 1024;
         private int labelMaxKeys = 32;
@@ -261,6 +270,23 @@ public final class Configuration {
 
         public Builder jsonAsciiOnly(boolean v) {
             jsonAsciiOnly = v;
+            return this;
+        }
+
+        /**
+         * Renames a JSON output key, e.g. {@code jsonKey("log.level", "level")}. {@code field} is the
+         * ECS field name ({@code @timestamp}, {@code log.level}, {@code message}, {@code ecs.version},
+         * {@code event.dataset}, {@code log.logger}, {@code process.thread.name}, {@code service.*},
+         * {@code labels}, {@code error.*} and the access log fields). {@code name} must match
+         * {@code [A-Za-z0-9_@$.-]{1,64}} and must not be the output name of another field.
+         */
+        public Builder jsonKey(String field, String name) {
+            JsonKeys.check(jsonKeys, field, name);
+            if (field.equals(name)) {
+                jsonKeys.remove(field);
+            } else {
+                jsonKeys.put(field, name);
+            }
             return this;
         }
 

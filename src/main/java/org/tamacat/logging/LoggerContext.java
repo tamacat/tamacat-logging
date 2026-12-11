@@ -10,6 +10,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.tamacat.logging.access.AccessLogEntry;
 import org.tamacat.logging.internal.AccessLayout;
 import org.tamacat.logging.internal.EcsJsonLayout;
+import org.tamacat.logging.internal.JsonKeys;
 import org.tamacat.logging.internal.LabelBuilder;
 import org.tamacat.logging.internal.Layout;
 import org.tamacat.logging.internal.LogEvent;
@@ -137,7 +138,7 @@ public final class LoggerContext {
             ThrowableRenderer renderer = new ThrowableRenderer(c.stackMaxFrames(), c.causeMaxDepth(),
                     c.messageMaxLength());
             EcsJsonLayout json = new EcsJsonLayout(renderer, c.serviceName(), c.serviceVersion(),
-                    c.serviceEnvironment(), c.jsonAsciiOnly());
+                    c.serviceEnvironment(), c.jsonAsciiOnly(), JsonKeys.of(c.jsonKeys()));
             layout = c.format() == Configuration.Format.JSON
                     ? json
                     : new TextLayout(PatternParser.parse(c.pattern()), renderer);

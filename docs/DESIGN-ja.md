@@ -234,6 +234,7 @@ ecs-logging（Elastic 公式仕様）と同じ**ドット区切りフラット�
 - `labels` のキー名は `[A-Za-z0-9_\-]{1,64}` に制限、違反キーは破棄して内部カウンタに計上
 - 重複キーを生成しない。値は全て文字列（型推論しない）
 - 非 ASCII は UTF-8 のまま（オプションで `\uXXXX` 化）
+- キー名は既定で ECS 名。既存の利用側との互換性のため `json.key.<フィールド>=<名前>`（例: `json.key.log.level=level`）で変更可能。変更後の名前は `[A-Za-z0-9_@$.-]{1,64}` に制限し、重複を許さないため S-10（予約フィールドの偽装・重複不可）は維持される
 
 ### 4.3 アクセスログ
 
@@ -309,6 +310,9 @@ accesslog.enabled=true
 accesslog.format=json
 
 mask.keys=password,token,authorization,cookie
+
+json.key.log.level=level
+json.key.log.logger=logger
 
 limit.message.maxLength=8192
 ```
