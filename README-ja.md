@@ -16,7 +16,7 @@ Java 25 向けの、セキュリティ最優先・依存最小のロギング実
 
 ## 使い方
 
-tamacat の Maven リポジトリ（tamacat-httpd と同じ）で公開します（最新リリースは 1.0.0）。Maven Central には公開しません。
+tamacat の Maven リポジトリ（tamacat-httpd と同じ）で公開します（最新リリースは 1.1.0）。Maven Central には公開しません。
 
 ```xml
 <repositories>
@@ -30,7 +30,7 @@ tamacat の Maven リポジトリ（tamacat-httpd と同じ）で公開します
   <dependency>
     <groupId>org.tamacat</groupId>
     <artifactId>tamacat-logging</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
   </dependency>
 </dependencies>
 ```

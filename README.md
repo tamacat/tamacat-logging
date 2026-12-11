@@ -16,7 +16,7 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the design.
 
 ## Usage
 
-Published to the tamacat Maven repository (the same one as tamacat-httpd). The latest release is 1.0.0. It is not published to Maven Central.
+Published to the tamacat Maven repository (the same one as tamacat-httpd). The latest release is 1.1.0. It is not published to Maven Central.
 
 ```xml
 <repositories>
@@ -30,7 +30,7 @@ Published to the tamacat Maven repository (the same one as tamacat-httpd). The l
   <dependency>
     <groupId>org.tamacat</groupId>
     <artifactId>tamacat-logging</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
   </dependency>
 </dependencies>
 ```
